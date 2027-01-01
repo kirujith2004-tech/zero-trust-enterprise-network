@@ -1,0 +1,128 @@
+Current configuration : 2216 bytes
+!
+version 15.1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname HQ-Router
+!
+!
+!
+enable secret 5 $1$mERr$pP5KFO5erCdv2.AIvQcMq1
+!
+!
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+ip dhcp excluded-address 192.168.20.1 192.168.20.10
+!
+ip dhcp pool VLAN10_ADMIN
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 192.168.30.10
+ip dhcp pool VLAN20_SALES
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 192.168.30.10
+!
+!
+!
+ip cef
+no ipv6 cef
+!
+!
+!
+username netadmin secret 5 $1$mERr$Yvvw/89Vz0dkW9Dj2bm3O.
+!
+!
+license udi pid CISCO1941/K9 sn FTX1524P68Y-
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip ssh version 2
+no ip domain-lookup
+ip domain-name zerotrust.local
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0
+ no ip address
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0.10
+ description VLAN10_IT_ADMIN
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+!
+interface GigabitEthernet0/0.20
+ description VLAN20_SALES
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+!
+interface GigabitEthernet0/0.30
+ description VLAN30_SERVERS
+ encapsulation dot1Q 30
+ ip address 192.168.30.1 255.255.255.0
+ ip access-group ZERO_TRUST_SERVERS out
+!
+interface GigabitEthernet0/1
+ description WAN_TO_BRANCH
+ ip address 10.0.0.1 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ router-id 1.1.1.1
+ log-adjacency-changes
+ passive-interface GigabitEthernet0/0.10
+ passive-interface GigabitEthernet0/0.20
+ passive-interface GigabitEthernet0/0.30
+ network 192.168.10.0 0.0.0.255 area 0
+ network 192.168.20.0 0.0.0.255 area 0
+ network 192.168.30.0 0.0.0.255 area 0
+ network 10.0.0.0 0.0.0.3 area 0
+!
+ip classless
+!
+ip flow-export version 9
+!
+!
+ip access-list extended ZERO_TRUST_SERVERS
+ permit ip 192.168.10.0 0.0.0.255 192.168.30.0 0.0.0.255
+ permit tcp 192.168.20.0 0.0.0.255 host 192.168.30.10 eq www
+ permit tcp 192.168.40.0 0.0.0.255 host 192.168.30.10 eq www
+!
+banner motd ^C Authorized Access Only - Zero Trust Enterprise HQ ^C
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login local
+ transport input ssh
+!
+!
+!
+end
